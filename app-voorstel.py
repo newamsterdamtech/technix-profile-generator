@@ -1325,9 +1325,17 @@ st.markdown("---")
 def extract_text_safe(up): 
     return extract_text(up) if up else ("", "")
 
-cand_text, _ = extract_text_safe(cand_file)
-intv_text, _ = extract_text_safe(interview_file)
-client_text, _ = extract_text_safe(client_file)
+# --- Cache uploaded text in session_state to persist across reruns ---
+def cache_uploaded_text(key, file):
+    cache_key = f"text_{key}"
+    if file is not None:
+        if cache_key not in st.session_state:
+            st.session_state[cache_key], _ = extract_text(file)
+    return st.session_state.get(cache_key, "")
+
+cand_text = cache_uploaded_text("cand", cand_file)
+intv_text = cache_uploaded_text("intv", interview_file)
+client_text = cache_uploaded_text("client", client_file)
 
 candidate_name_guess = guess_candidate_name(cand_text, getattr(cand_file, "name", ""))
 client_guess, role_guess = detect_client_and_role(client_text)
